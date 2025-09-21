@@ -8,6 +8,10 @@ RESET := \033[0m
 #HEADERS
 HEADERS := fractol.h
 
+#MINILIBX
+MINILIBX_DIR	= minilibx_linux
+MINILIBX_LIB	= mlx_Linux
+
 #SOURCES
 SOURCES :=	utils_atof.c \
 			complex_operations.c \
@@ -38,16 +42,24 @@ OBJS := $(SOURCES:%.c=%.o)
 CFLAGS := -Wall -Werror -Wextra
 CC := cc
 
-all : $(NAME)
+all : $(MINILIBX_DIR)/.git build_mlx $(NAME)
+
+# Target to build MiniLibX
+build_mlx:
+	$(MAKE) -C $(MINILIBX_DIR)
+
+# Target to initialize Git submodule for MiniLibX
+$(MINILIBX_DIR)/.git:
+	@git submodule update --init $(MINILIBX_DIR)
 
 $(NAME) : $(OBJS) $(LIBFT)
 	@echo -e "$(CYAN)[INFO] Creating $(NAME)...$(RESET)"
-	$(CC) $(CFLAGS) $(OBJS) $(LIBFT) -Lmlx_linux -lmlx_Linux -L/usr/lib -Imlx_linux -lXext -lX11 -lm -lz -o $(NAME)
+	$(CC) $(CFLAGS) $(OBJS) $(LIBFT) -L$(MINILIBX_DIR) -l$(MINILIBX_LIB) -L/usr/lib -I$(MINILIBX_DIR) -lXext -lX11 -lm -lz -o $(NAME)
 	@echo -e "$(GREEN)Fractol has been created$(RESET)"
 
 %.o : %.c
 	@echo -e "$(YELLOW)[BUILD] Compiling $< -> $@$(RESET)"
-	@$(CC) -c $(CFLAGS) -I/usr/include -Imlx_linux -O3 -c $< -o $@
+	@$(CC) -c $(CFLAGS) -I/usr/include -I$(MINILIBX_DIR) -O3 -c $< -o $@
 
 $(LIBFT) :
 	@echo -e "$(CYAN)[INFO] Building Libft library...$(RESET)"
